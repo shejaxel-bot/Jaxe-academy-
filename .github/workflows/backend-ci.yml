@@ -2,7 +2,7 @@ name: Backend CI
 
 on:
   push:
-    branches: [main, backend/fixes, feature/digital-library]
+    branches: [main, backend/fixes, feature/digital-library, feature/physical-library-management]
   pull_request:
     branches: [main]
 
