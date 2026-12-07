@@ -88,8 +88,8 @@ exports.listResources = async (req, res) => {
     if(search){conditions.push('(title LIKE ? OR description LIKE ? OR original_filename LIKE ?)');params.push(...Array(3).fill('%'+search+'%'));}
     const where=conditions.length?'WHERE '+conditions.join(' AND '):'';
     const [rows] = await db.execute(
-      `SELECT id,title,description,category,original_filename,mime_type,file_size,status,created_at
-       FROM library_resources ${where} ORDER BY created_at DESC LIMIT 500`,params
+      `SELECT r.id,r.title,r.description,r.category,r.original_filename,r.mime_type,r.file_size,r.status,r.created_at,u.full_name AS uploader_name
+       FROM library_resources r JOIN users u ON u.id=r.created_by ${where.replaceAll('title LIKE','r.title LIKE').replaceAll('description LIKE','r.description LIKE').replaceAll('original_filename LIKE','r.original_filename LIKE').replaceAll('category=?','r.category=?').replaceAll('status=?','r.status=?')} ORDER BY r.created_at DESC LIMIT 500`,params
     );
     return res.json({ success: true, resources: rows.map(row => ({ ...row, file_url: `/api/library/resources/${row.id}/download` })) });
   } catch (err) {
@@ -143,8 +143,8 @@ exports.downloadResource = async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ success: false, message: 'Invalid resource ID.' });
   try {
-    const [rows] = await db.execute('SELECT original_filename, stored_filename, mime_type FROM library_resources WHERE id = ? LIMIT 1', [id]);
-    if (!rows.length) return res.status(404).json({ success: false, message: 'Resource not found.' });
+    const [rows] = await db.execute('SELECT original_filename, stored_filename, mime_type, status FROM library_resources WHERE id = ? LIMIT 1', [id]);
+    if (!rows.length || (rows[0].status === 'archived' && req.user?.role !== 'admin')) return res.status(404).json({ success: false, message: 'Resource not found.' });
     const file = rows[0];
     const diskPath = path.join(UPLOAD_DIR, path.basename(file.stored_filename));
     if (!fs.existsSync(diskPath)) return res.status(404).json({ success: false, message: 'The resource file is not available on this server.' });
