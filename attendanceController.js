@@ -2,7 +2,7 @@
 const db = require('./db');
 
 const VALID_STATUSES = new Set(['present', 'absent', 'late', 'excused']);
-const isValidDate = (value) => typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+const isValidDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 
 // ── POST /api/attendance ────────────────────────────────────────
 // Teacher marks attendance for a student
