@@ -168,6 +168,8 @@ exports.issueBook = async (req,res) => {
   let conn;
   try {
     conn=await db.getConnection();await conn.beginTransaction();
+    const [dateCheck]=await conn.execute('SELECT CASE WHEN ? < CURRENT_DATE THEN 1 ELSE 0 END AS is_past',[dueDate]);
+    if(Number(dateCheck[0].is_past)){await conn.rollback();return fail(res,400,'The due date cannot be earlier than today.');}
     const [books]=await conn.execute("SELECT id,title,available_copies,status FROM library_books WHERE id=? FOR UPDATE",[bookId]);
     if(!books.length||books[0].status!=='active'){await conn.rollback();return fail(res,404,'Book is not in the active inventory.');}
     if(Number(books[0].available_copies)<1){await conn.rollback();return fail(res,409,'No available copy remains on the shelf.');}
@@ -191,7 +193,10 @@ exports.returnBook = async (req,res) => {
   let conn;
   try {
     conn=await db.getConnection();await conn.beginTransaction();
-    const [loans]=await conn.execute("SELECT id,book_id,status FROM library_loans WHERE id=? FOR UPDATE",[id]);
+    const [loanRefs]=await conn.execute('SELECT book_id FROM library_loans WHERE id=?',[id]);
+    if(!loanRefs.length){await conn.rollback();return fail(res,404,'Loan record not found.');}
+    await conn.execute('SELECT id FROM library_books WHERE id=? FOR UPDATE',[loanRefs[0].book_id]);
+    const [loans]=await conn.execute('SELECT id,book_id,status FROM library_loans WHERE id=? FOR UPDATE',[id]);
     if(!loans.length){await conn.rollback();return fail(res,404,'Loan record not found.');}
     if(loans[0].status!=='borrowed'){await conn.rollback();return fail(res,409,'This loan has already been closed.');}
     await conn.execute("UPDATE library_loans SET status='returned',returned_at=CURRENT_TIMESTAMP,returned_to=? WHERE id=?",[req.user.id,id]);
