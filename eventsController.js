@@ -78,7 +78,7 @@ exports.update = async (req,res) => {
       'UPDATE events SET title=?,description=?,event_date=?,end_date=?,start_time=?,end_time=?,location=?,category=?,audience=? WHERE id=?',
       [d.title,d.description||null,d.event_date,d.end_date,d.start_time,d.end_time,d.location||null,d.category,d.audience,id]
     );
-    if(!result.affectedRows)return fail(res,404,'Calendar item not found.');
+    if(!result.affectedRows){const [exists]=await db.execute('SELECT id FROM events WHERE id=? LIMIT 1',[id]);if(!exists.length)return fail(res,404,'Calendar item not found.');}
     return res.json({success:true,message:'Calendar item updated.'});
   } catch(err) {
     console.error('Update event failed:',err);
