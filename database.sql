@@ -14,7 +14,7 @@ CREATE TABLE users (
   email       VARCHAR(100) UNIQUE,
   phone       VARCHAR(20),
   password    VARCHAR(255) NOT NULL,
-  role        ENUM('student','parent','teacher','admin') NOT NULL,
+  role        ENUM('student','parent','teacher','admin','librarian') NOT NULL,
   is_active   BOOLEAN DEFAULT TRUE,
   created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at  DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -149,11 +149,16 @@ CREATE TABLE events (
   title       VARCHAR(200) NOT NULL,
   description TEXT,
   event_date  DATE NOT NULL,
+  end_date    DATE NULL,
   start_time  TIME,
   end_time    TIME,
   location    VARCHAR(200),
+  category    VARCHAR(80) NOT NULL DEFAULT 'Event',
+  audience    VARCHAR(120) NOT NULL DEFAULT 'All Students',
+  is_published TINYINT(1) NOT NULL DEFAULT 1,
   created_by  INT,
   created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_events_published_date (is_published, event_date),
   FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
 );
 
@@ -188,3 +193,53 @@ INSERT INTO fee_types (name, amount, section, term, academic_year, due_date) VAL
 ('Activity Fee',          20000, 'all',       'term1', '2025-2026', '2025-09-30'),
 ('Tuition Fee - Term 2', 150000, 'primary',   'term2', '2025-2026', '2026-01-15'),
 ('Tuition Fee - Term 2', 200000, 'secondary', 'term2', '2025-2026', '2026-01-15');
+
+
+-- ── PHYSICAL LIBRARY (separate from digital library_resources) ──
+CREATE TABLE library_books (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  isbn VARCHAR(20) NULL,
+  title VARCHAR(180) NOT NULL,
+  author VARCHAR(150) NOT NULL,
+  publisher VARCHAR(150) NULL,
+  category VARCHAR(80) NOT NULL DEFAULT 'General',
+  shelf_location VARCHAR(80) NOT NULL,
+  total_copies INT UNSIGNED NOT NULL DEFAULT 1,
+  available_copies INT UNSIGNED NOT NULL DEFAULT 1,
+  status ENUM('active','archived') NOT NULL DEFAULT 'active',
+  created_by INT NOT NULL,
+  updated_by INT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_library_books_isbn (isbn),
+  KEY idx_library_books_title (title),
+  KEY idx_library_books_category_status (category, status),
+  CONSTRAINT fk_library_books_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_library_books_updated_by FOREIGN KEY (updated_by) REFERENCES users(id) ON UPDATE CASCADE ON DELETE SET NULL
+);
+
+CREATE TABLE library_loans (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  book_id BIGINT UNSIGNED NOT NULL,
+  borrower_user_id INT NOT NULL,
+  borrower_type ENUM('student','teacher') NOT NULL,
+  borrower_school_id VARCHAR(30) NOT NULL,
+  issued_by INT NOT NULL,
+  returned_to INT NULL,
+  issue_date DATE NOT NULL,
+  due_date DATE NOT NULL,
+  returned_at DATETIME NULL,
+  status ENUM('borrowed','returned','lost') NOT NULL DEFAULT 'borrowed',
+  notes VARCHAR(500) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_library_loans_borrower_status (borrower_user_id, status),
+  KEY idx_library_loans_due_status (due_date, status),
+  KEY idx_library_loans_book_status (book_id, status),
+  KEY idx_library_loans_school_id (borrower_school_id),
+  CONSTRAINT fk_library_loans_book FOREIGN KEY (book_id) REFERENCES library_books(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_library_loans_borrower FOREIGN KEY (borrower_user_id) REFERENCES users(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_library_loans_issued_by FOREIGN KEY (issued_by) REFERENCES users(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_library_loans_returned_to FOREIGN KEY (returned_to) REFERENCES users(id) ON UPDATE CASCADE ON DELETE SET NULL
+);
