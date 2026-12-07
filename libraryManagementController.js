@@ -45,7 +45,8 @@ exports.getSummary = async (_req, res) => {
     const [books] = await db.execute(
       `SELECT COUNT(*) AS title_count, COALESCE(SUM(total_copies),0) AS total_copies,
               COALESCE(SUM(available_copies),0) AS available_copies,
-              COALESCE(SUM(total_copies-available_copies),0) AS borrowed_copies
+              COALESCE(SUM(total_copies-available_copies),0) AS borrowed_copies,
+              COALESCE(SUM(CASE WHEN available_copies <= 1 THEN 1 ELSE 0 END),0) AS low_stock_titles
        FROM library_books WHERE status='active'`
     );
     const [loans] = await db.execute(
