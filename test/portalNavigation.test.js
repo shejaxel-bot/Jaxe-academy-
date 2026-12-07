@@ -49,3 +49,13 @@ test('homepage accepts all portal roles and has a dashboard destination for each
     );
   }
 });
+
+
+test('legacy page generator uses shared homepage portal links and does not recreate login modals', () => {
+  const generator = fs.readFileSync(path.join(root, 'build-pages.js'), 'utf8');
+
+  assert.doesNotMatch(generator, /openModal|loginModal|\$\{modal\}/i);
+  for (const role of roles.filter(role => role !== 'admin')) {
+    assert.match(generator, new RegExp('\\.\\./index\\.html\\?portal=' + role));
+  }
+});
