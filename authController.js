@@ -4,7 +4,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const db = require('./db');
 
-const ALLOWED_ROLES = new Set(['student', 'parent', 'teacher', 'admin']);
+const ALLOWED_ROLES = new Set(['student', 'parent', 'teacher', 'admin', 'librarian']);
 const PASSWORD_MIN_LENGTH = 8;
 
 const signToken = (user) => {
@@ -123,7 +123,7 @@ exports.register = async (req, res) => {
   let conn;
   try {
     const hashed = await bcrypt.hash(password, 12);
-    const prefix = { student: 'STU', parent: 'PAR', teacher: 'TCH', admin: 'ADM' }[role];
+    const prefix = { student: 'STU', parent: 'PAR', teacher: 'TCH', admin: 'ADM', librarian: 'LIB' }[role];
     // Random suffix avoids COUNT(*) race conditions when two admins register users together.
     const userCode = `${prefix}-${new Date().getFullYear()}-${crypto.randomInt(100000, 1000000)}`;
 
