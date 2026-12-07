@@ -53,3 +53,31 @@ Review and apply `002_create_admissions.sql` once to the same database used by t
 - `account_setup_tokens` for hashed, one-time account activation links.
 
 Do not import the legacy `database/schema.sql` file. New student and parent accounts are created inactive and become active only after a valid setup link is used. Setup links expire after 72 hours. Until an email provider is configured, the administrator must share each one-time link privately with the intended recipient.
+
+
+## Physical Library Management
+
+This is separate from the Digital Library. It manages physical books, shelf quantities and circulation records.
+
+Review and apply `003_create_physical_library.sql` once to the same TiDB database used by the API. The migration adds the `librarian` account role and creates `library_books` and `library_loans`. It does not remove or replace the existing digital-resource table.
+
+### Staff access
+
+- Administrators create librarian accounts from Admin Portal → User Account Management by selecting the **Librarian** role.
+- Librarian account codes use the `LIB-` prefix.
+- Librarians sign in through the homepage portal login using the Librarian role.
+- Admins and librarians can open `library-management.html`.
+- Physical library API routes require an authenticated `admin` or `librarian` role. Student and teacher accounts cannot access the management API.
+- Student borrowers are verified by their registration number; teacher borrowers are verified by their user code.
+
+### Circulation rules
+
+- The inventory stores a title and its total and available physical copy counts.
+- Issuing a book creates a loan record and decrements available stock in one database transaction.
+- A borrower cannot hold a second active loan for the same title.
+- A title with no available copies cannot be issued.
+- Returning a book closes the loan and restores one available copy in a transaction.
+- Books with active loans cannot be archived. Existing loan history is retained.
+- Overdue loans are calculated from the due date; no monetary fine is charged by this initial module.
+
+After applying the migration, install dependencies and run `npm test` and `npm run check:syntax`. Do not run the migration against a production database until its target database has been confirmed and a current backup is available.
