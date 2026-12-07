@@ -131,3 +131,22 @@ test('subject teacher cannot access student personal records without homeroom as
   assert.doesNotMatch(captured.sql, /class_subjects/);
   assert.deepEqual(captured.params, [51, 8]);
 });
+
+
+test('homeroom teacher can access a student personal profile', async () => {
+  let captured;
+  const access = loadAccess(async (sql, params) => {
+    captured = { sql, params };
+    return [[{ id: 51 }]];
+  });
+  const req = { params: { id: '51' }, user: { id: 8, role: 'teacher' } };
+  const res = makeResponse();
+  let nextCalled = false;
+
+  await access.requireStudentAccess('id')(req, res, () => { nextCalled = true; });
+
+  assert.equal(nextCalled, true);
+  assert.equal(req.studentId, 51);
+  assert.match(captured.sql, /c\\.teacher_id = \\?/);
+  assert.deepEqual(captured.params, [51, 8]);
+});
