@@ -127,7 +127,7 @@ test('subject teacher cannot access student personal records without homeroom as
 
   assert.equal(nextCalled, false);
   assert.equal(res.statusCode, 404);
-  assert.match(captured.sql, /c\\.teacher_id = \\?/);
+  assert.match(captured.sql, /c\.teacher_id = \?/);
   assert.doesNotMatch(captured.sql, /class_subjects/);
   assert.deepEqual(captured.params, [51, 8]);
 });
