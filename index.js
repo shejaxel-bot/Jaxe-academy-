@@ -6,6 +6,7 @@ const router  = express.Router();
 const { protect, authorize } = require('./auth');
 const authCtrl = require('./authController');
 const libraryCtrl = require('./libraryController');
+const libraryManagementCtrl = require('./libraryManagementController');
 const parentCtrl = require('./parentController');
 const userCtrl = require('./userController');
 const studentCtrl = require('./studentController');
@@ -56,6 +57,19 @@ router.post('/auth/complete-setup', setupLimiter, admissionsCtrl.completeAccount
 router.get('/library/resources', protect, authorize('student', 'admin'), libraryCtrl.requireLibraryAccess, libraryCtrl.listResources);
 router.get('/library/resources/:id/download', protect, authorize('student', 'admin'), libraryCtrl.requireLibraryAccess, libraryCtrl.downloadResource);
 router.post('/library/resources', protect, authorize('admin'), libraryCtrl.uploadResource);
+
+
+// PHYSICAL LIBRARY MANAGEMENT: only administrators and assigned librarians.
+const libraryStaff = [protect, authorize('admin', 'librarian')];
+router.get('/library-management/summary', ...libraryStaff, libraryManagementCtrl.getSummary);
+router.get('/library-management/books', ...libraryStaff, libraryManagementCtrl.listBooks);
+router.post('/library-management/books', ...libraryStaff, libraryManagementCtrl.createBook);
+router.put('/library-management/books/:id', ...libraryStaff, libraryManagementCtrl.updateBook);
+router.patch('/library-management/books/:id/archive', ...libraryStaff, libraryManagementCtrl.archiveBook);
+router.get('/library-management/borrowers/:type/:schoolId', ...libraryStaff, libraryManagementCtrl.lookupBorrower);
+router.get('/library-management/loans', ...libraryStaff, libraryManagementCtrl.listLoans);
+router.post('/library-management/loans', ...libraryStaff, libraryManagementCtrl.issueBook);
+router.post('/library-management/loans/:id/return', ...libraryStaff, libraryManagementCtrl.returnBook);
 
 // ══════════════════════════════════════════════════
 //  CLASS ROUTES  /api/classes
