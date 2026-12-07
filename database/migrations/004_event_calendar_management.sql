@@ -3,6 +3,7 @@
 -- Existing events remain visible; new fields have safe defaults.
 
 ALTER TABLE events
+  ADD COLUMN end_date DATE NULL,
   ADD COLUMN category VARCHAR(80) NOT NULL DEFAULT 'Event',
   ADD COLUMN audience VARCHAR(120) NOT NULL DEFAULT 'All Students',
   ADD COLUMN is_published TINYINT(1) NOT NULL DEFAULT 1;
@@ -19,8 +20,8 @@ WHERE NOT EXISTS (SELECT 1 FROM events WHERE title='Term 1 Fee Deadline' AND eve
 INSERT INTO events (title,event_date,category,audience,is_published)
 SELECT 'Cambridge Registration Closes','2026-03-01','Exams','Cambridge Students',1
 WHERE NOT EXISTS (SELECT 1 FROM events WHERE title='Cambridge Registration Closes' AND event_date='2026-03-01');
-INSERT INTO events (title,event_date,category,audience,is_published)
-SELECT 'Term 1 Examinations','2026-03-23','Exams','All Students',1
+INSERT INTO events (title,event_date,end_date,category,audience,is_published)
+SELECT 'Term 1 Examinations','2026-03-23','2026-04-04','Exams','All Students',1
 WHERE NOT EXISTS (SELECT 1 FROM events WHERE title='Term 1 Examinations' AND event_date='2026-03-23');
 INSERT INTO events (title,event_date,category,audience,is_published)
 SELECT 'Term 1 Closes','2026-04-04','Term End','All Students',1
@@ -46,8 +47,8 @@ WHERE NOT EXISTS (SELECT 1 FROM events WHERE title='End of Term Exams' AND event
 INSERT INTO events (title,event_date,category,audience,is_published)
 SELECT 'Graduation Ceremony','2026-06-20','Event','Cambridge & S6',1
 WHERE NOT EXISTS (SELECT 1 FROM events WHERE title='Graduation Ceremony' AND event_date='2026-06-20');
-INSERT INTO events (title,event_date,category,audience,is_published)
-SELECT 'Term 2 Examinations','2026-06-29','Exams','All Students',1
+INSERT INTO events (title,event_date,end_date,category,audience,is_published)
+SELECT 'Term 2 Examinations','2026-06-29','2026-07-10','Exams','All Students',1
 WHERE NOT EXISTS (SELECT 1 FROM events WHERE title='Term 2 Examinations' AND event_date='2026-06-29');
 INSERT INTO events (title,event_date,category,audience,is_published)
 SELECT 'Term 2 Closes','2026-07-10','Term End','All Students',1
@@ -55,8 +56,8 @@ WHERE NOT EXISTS (SELECT 1 FROM events WHERE title='Term 2 Closes' AND event_dat
 INSERT INTO events (title,event_date,category,audience,is_published)
 SELECT 'School Opens — Term 3','2026-07-28','Term Start','All Students',1
 WHERE NOT EXISTS (SELECT 1 FROM events WHERE title='School Opens — Term 3' AND event_date='2026-07-28');
-INSERT INTO events (title,event_date,category,audience,is_published)
-SELECT 'Term 3 Final Examinations','2026-10-13','Exams','All Students',1
+INSERT INTO events (title,event_date,end_date,category,audience,is_published)
+SELECT 'Term 3 Final Examinations','2026-10-13','2026-10-24','Exams','All Students',1
 WHERE NOT EXISTS (SELECT 1 FROM events WHERE title='Term 3 Final Examinations' AND event_date='2026-10-13');
 INSERT INTO events (title,event_date,category,audience,is_published)
 SELECT 'School Year Closes','2026-10-24','Term End','All Students',1
