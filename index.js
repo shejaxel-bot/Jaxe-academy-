@@ -163,7 +163,7 @@ router.get('/grades/class/:classId',
 // Report card
 router.get('/grades/report-card/:studentId',
   protect, authorize('admin', 'teacher', 'parent', 'student'),
-  requireStudentAccess('studentId'),
+  requireGradeStudentAccess,
   gradeCtrl.getReportCard
 );
 
