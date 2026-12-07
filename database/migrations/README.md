@@ -53,3 +53,20 @@ Review and apply `002_create_admissions.sql` once to the same database used by t
 - `account_setup_tokens` for hashed, one-time account activation links.
 
 Do not import the legacy `database/schema.sql` file. New student and parent accounts are created inactive and become active only after a valid setup link is used. Setup links expire after 72 hours. Until an email provider is configured, the administrator must share each one-time link privately with the intended recipient.
+
+
+## Coordinated Admin management additions
+
+Apply these additive migrations in order after confirming a current database backup:
+
+- `003_create_physical_library.sql` — adds the librarian role and separate physical book inventory and loans.
+- `004_event_calendar_management.sql` — adds publication/category/audience/date-range fields to the existing events table and seeds the existing 2026 calendar entries.
+- `005_digital_library_lifecycle.sql` — adds active/archive status and update attribution to digital resources; apply after migration 001.
+
+The physical library and Digital Library are separate systems. The physical library stores book titles, copy counts, shelf locations and circulation records. The Digital Library stores uploaded files and continues to use the existing private download route.
+
+Administrators manage both libraries and the shared Events/Calendar workspace. Only administrators and accounts explicitly assigned the `librarian` role can access the physical library. Students retain access only to published digital resources.
+
+The Events page renders published items as the existing event-card design. The Academic Calendar page renders the same published items in its existing table. Admin changes persist in the shared `events` table. Existing hardcoded content remains as a fallback until the migrations have been applied and seeded data is available.
+
+Never apply migrations to the live database until a current backup is confirmed and the exact target database is verified.
