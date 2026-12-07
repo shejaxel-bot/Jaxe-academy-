@@ -6,6 +6,8 @@ const router  = express.Router();
 const { protect, authorize } = require('./auth');
 const authCtrl = require('./authController');
 const libraryCtrl = require('./libraryController');
+const libraryManagementCtrl = require('./libraryManagementController');
+const eventsCtrl = require('./eventsController');
 const parentCtrl = require('./parentController');
 const userCtrl = require('./userController');
 const studentCtrl = require('./studentController');
@@ -56,6 +58,29 @@ router.post('/auth/complete-setup', setupLimiter, admissionsCtrl.completeAccount
 router.get('/library/resources', protect, authorize('student', 'admin'), libraryCtrl.requireLibraryAccess, libraryCtrl.listResources);
 router.get('/library/resources/:id/download', protect, authorize('student', 'admin'), libraryCtrl.requireLibraryAccess, libraryCtrl.downloadResource);
 router.post('/library/resources', protect, authorize('admin'), libraryCtrl.uploadResource);
+router.put('/library/resources/:id', protect, authorize('admin'), libraryCtrl.updateResource);
+router.patch('/library/resources/:id/status', protect, authorize('admin'), libraryCtrl.setResourceStatus);
+router.post('/library/resources/:id/replace', protect, authorize('admin'), libraryCtrl.replaceResource);
+
+// PHYSICAL LIBRARY: administrators and librarians only.
+const libraryStaff = [protect, authorize('admin', 'librarian')];
+router.get('/library-management/summary', ...libraryStaff, libraryManagementCtrl.getSummary);
+router.get('/library-management/books', ...libraryStaff, libraryManagementCtrl.listBooks);
+router.post('/library-management/books', ...libraryStaff, libraryManagementCtrl.createBook);
+router.put('/library-management/books/:id', ...libraryStaff, libraryManagementCtrl.updateBook);
+router.patch('/library-management/books/:id/archive', ...libraryStaff, libraryManagementCtrl.archiveBook);
+router.get('/library-management/borrowers/:type/:schoolId', ...libraryStaff, libraryManagementCtrl.lookupBorrower);
+router.get('/library-management/loans', ...libraryStaff, libraryManagementCtrl.listLoans);
+router.post('/library-management/loans', ...libraryStaff, libraryManagementCtrl.issueBook);
+router.post('/library-management/loans/:id/return', ...libraryStaff, libraryManagementCtrl.returnBook);
+
+// PUBLIC EVENTS AND ACADEMIC CALENDAR; write operations are administrator-only.
+router.get('/events', eventsCtrl.listPublic);
+router.get('/events/admin', protect, authorize('admin'), eventsCtrl.listAdmin);
+router.post('/events', protect, authorize('admin'), eventsCtrl.create);
+router.put('/events/:id', protect, authorize('admin'), eventsCtrl.update);
+router.patch('/events/:id/publish', protect, authorize('admin'), eventsCtrl.setPublished);
+router.delete('/events/:id', protect, authorize('admin'), eventsCtrl.remove);
 
 // ══════════════════════════════════════════════════
 //  CLASS ROUTES  /api/classes
@@ -105,9 +130,9 @@ router.get('/students/:id',
 );
 
 // Admin & teacher: update student info
+// Student enrollment and status changes are administrative operations.
 router.put('/students/:id',
-  protect, authorize('admin', 'teacher'),
-  requireStudentAccess('id'),
+  protect, authorize('admin'),
   studentCtrl.updateStudent
 );
 
@@ -163,7 +188,7 @@ router.get('/grades/class/:classId',
 // Report card
 router.get('/grades/report-card/:studentId',
   protect, authorize('admin', 'teacher', 'parent', 'student'),
-  requireStudentAccess('studentId'),
+  requireGradeStudentAccess,
   gradeCtrl.getReportCard
 );
 

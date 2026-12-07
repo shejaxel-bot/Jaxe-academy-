@@ -8,7 +8,7 @@
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money = (v) => Number(v || 0).toLocaleString(undefined,{maximumFractionDigits:2});
   const show = (id, message, type='') => { const el=$(id); if(el){el.textContent=message;el.className='status '+type;} };
-  const logout = () => { localStorage.removeItem('token');localStorage.removeItem('user');location.replace('../index.html?portal='+encodeURIComponent(role||'student')); };
+  const logout = () => { localStorage.removeItem('token');localStorage.removeItem('user');location.replace('index.html?portal='+encodeURIComponent(role||'student')); };
   if (!token || !account || account.role !== role) { logout(); return; }
   $('accountName').textContent = account.full_name || 'School member';
   $('roleLabel').textContent = role.charAt(0).toUpperCase()+role.slice(1)+' Portal';

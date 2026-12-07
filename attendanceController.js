@@ -2,7 +2,7 @@
 const db = require('./db');
 
 const VALID_STATUSES = new Set(['present', 'absent', 'late', 'excused']);
-const isValidDate = (value) => typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+const isValidDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 
 // ── POST /api/attendance ────────────────────────────────────────
 // Teacher marks attendance for a student
@@ -71,7 +71,7 @@ exports.getClassAttendance = async (req, res) => {
   try {
     const { date } = req.query;
 
-    if (!date) return res.status(400).json({ success: false, message: 'date query param is required.' });
+    if (!isValidDate(date)) return res.status(400).json({ success: false, message: 'A valid date query parameter (YYYY-MM-DD) is required.' });
 
     const [rows] = await db.execute(
       `SELECT s.id AS student_id, s.reg_number, u.full_name,

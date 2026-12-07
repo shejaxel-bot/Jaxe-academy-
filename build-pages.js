@@ -32,15 +32,15 @@ const nav = `<nav>
       <a href="calendar.html">Academic Calendar</a>
     </div></div>
     <div class="dropdown"><span>Online Services ▾</span><div class="dropdown-menu">
-      <a href="#" onclick="openModal('student');return false;">E-learning Portal</a>
-      <a href="#" onclick="openModal('student');return false;">Student MIS</a>
-      <a href="#" onclick="openModal('parent');return false;">Parent Portal</a>
-      <a href="#" onclick="openModal('teacher');return false;">Staff Portal</a>
+      <a href="../index.html?portal=student">E-learning Portal</a>
+      <a href="../index.html?portal=student">Student MIS</a>
+      <a href="../index.html?portal=parent">Parent Portal</a>
+      <a href="../index.html?portal=teacher">Staff Portal</a>
       <a href="library.html">Digital Library</a>
     </div></div>
     <a href="events.html">Events</a>
     <a href="contact.html">Contact</a>
-    <a href="#" class="nav-cta" onclick="openModal('student');return false;">Apply Now</a>
+    <a href="../index.html?portal=student" class="nav-cta">Apply Now</a>
   </div>
 </nav>`;
 
@@ -60,35 +60,10 @@ const footer = `<footer>
     </div>
     <div class="footer-col"><h4>Quick Links</h4><a href="../index.html">Home</a><a href="about.html">About Us</a><a href="events.html">Events</a><a href="contact.html">Contact</a></div>
     <div class="footer-col"><h4>Academics</h4><a href="nursery.html">Nursery</a><a href="primary.html">Primary</a><a href="secondary.html">Secondary</a><a href="cambridge.html">Cambridge</a><a href="calendar.html">Calendar</a></div>
-    <div class="footer-col"><h4>Portals</h4><a href="#" onclick="openModal('student');return false;">Student Login</a><a href="#" onclick="openModal('parent');return false;">Parent Login</a><a href="#" onclick="openModal('teacher');return false;">Staff Login</a><a href="library.html">Library</a></div>
+    <div class="footer-col"><h4>Portals</h4><a href="../index.html?portal=student">Student Login</a><a href="../index.html?portal=parent">Parent Login</a><a href="../index.html?portal=teacher">Staff Login</a><a href="library.html">Library</a></div>
   </div>
   <div class="footer-bottom"><span>© 2026 Jaxe Academy. All rights reserved.</span><span>Designed by <a href="#" style="color:var(--gold);text-decoration:none;">Your Tech Team</a></span></div>
 </footer>`;
-
-const modal = `<div class="modal-overlay" id="loginModal">
-  <div class="modal">
-    <div class="modal-header"><h3 id="modalTitle">Student Portal</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
-    <div class="modal-body">
-      <div class="modal-role">
-        <button class="role-tab active" onclick="switchRole('student',this)">Student</button>
-        <button class="role-tab" onclick="switchRole('parent',this)">Parent</button>
-        <button class="role-tab" onclick="switchRole('teacher',this)">Staff</button>
-      </div>
-      <div class="form-group"><label id="idLabel">Student ID</label><input type="text" placeholder="e.g. STU-2026-001"></div>
-      <div class="form-group"><label>Password</label><input type="password" placeholder="Enter your password"></div>
-      <button class="modal-submit">Sign In to Portal →</button>
-      <div class="modal-links"><a href="#">Forgot password?</a> &nbsp;|&nbsp; <a href="#">Need help?</a></div>
-    </div>
-  </div>
-</div>
-<script>
-  const roles={student:{title:'Student Portal',label:'Student ID / Registration No.'},parent:{title:'Parent Portal',label:'Parent ID / Phone Number'},teacher:{title:'Staff Portal',label:'Staff ID / Employee No.'}};
-  function openModal(r){document.getElementById('loginModal').classList.add('open');setRole(r);document.querySelectorAll('.role-tab').forEach((t,i)=>t.classList.toggle('active',['student','parent','teacher'][i]===r));}
-  function closeModal(){document.getElementById('loginModal').classList.remove('open');}
-  function setRole(r){document.getElementById('modalTitle').textContent=roles[r].title;document.getElementById('idLabel').textContent=roles[r].label;}
-  function switchRole(r,b){setRole(r);document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));b.classList.add('active');}
-  document.getElementById('loginModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
-<\/script>`;
 
 const css = `<style>
 :root{--navy:#0a1628;--gold:#c9973a;--gold-light:#e8b95a;--cream:#faf7f2;--warm-white:#fff9f0;--slate:#3a4a5c;--muted:#8a9ab0;--green:#1a6b4a;--red:#b03a2e;}
@@ -188,7 +163,6 @@ ${topbar}
 ${nav}`;
 
 const tail = `${footer}
-${modal}
 </body>
 </html>`;
 
@@ -419,7 +393,7 @@ function academicPage(title, slug, color, ages, desc, highlights, subjects, acti
           <p style="font-size:.95rem;color:var(--slate);line-height:1.85;margin-bottom:32px;">At Jaxe Academy, learning goes beyond textbooks. We combine Rwanda's national curriculum with enriched activities, technology, and character development to produce well-rounded graduates.</p>
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
             <div style="background:var(--navy);color:white;padding:10px 20px;border-radius:5px;font-size:.78rem;font-family:'DM Mono',monospace;">${ages}</div>
-            <a href="#" onclick="openModal('student');return false;" style="background:var(--gold);color:white;padding:10px 20px;border-radius:5px;font-size:.78rem;font-weight:600;text-decoration:none;letter-spacing:.04em;">Apply Now →</a>
+            <a href="../index.html?portal=student" style="background:var(--gold);color:white;padding:10px 20px;border-radius:5px;font-size:.78rem;font-weight:600;text-decoration:none;letter-spacing:.04em;">Apply Now →</a>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start;">
@@ -532,7 +506,7 @@ const library = page('Digital Library', 'Online Services / <span>Digital Library
         <div class="section-label" style="color:var(--gold-light);">Library Access</div>
         <h2 style="font-family:'Cormorant Garamond',serif;font-size:2rem;color:white;margin-bottom:14px;">Access Our Library</h2>
         <p style="font-size:.9rem;color:rgba(255,255,255,.65);line-height:1.75;margin-bottom:24px;">Students and staff can access our digital library 24/7 using their school login credentials. Browse thousands of textbooks, past papers, and educational resources.</p>
-        <button onclick="openModal('student')" style="background:var(--gold);color:white;border:none;padding:12px 28px;border-radius:5px;font-size:.88rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;">Login to Access Library →</button>
+        <a href="../index.html?portal=student" style="display:inline-block;background:var(--gold);color:white;border:none;padding:12px 28px;border-radius:5px;font-size:.88rem;font-weight:600;text-decoration:none;font-family:'DM Sans',sans-serif;">Login to Access Library →</a>
       </div>
       <div style="font-size:6rem;opacity:.15;flex-shrink:0;">📚</div>
     </div>

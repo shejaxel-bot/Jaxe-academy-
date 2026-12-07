@@ -76,12 +76,21 @@ exports.requireLibraryAccess = async (req, res, next) => {
 };
 
 exports.listResources = async (req, res) => {
-  const { category } = req.query || {};
+  const { category, search } = req.query || {};
+  const status = req.user?.role === 'admin' ? (req.query?.status || 'active') : 'active';
   if (category && !CATEGORIES.has(category)) return res.status(400).json({ success: false, message: 'Unknown Library collection.' });
+  if (!['active','archived','all'].includes(status)) return res.status(400).json({ success:false, message:'Invalid resource status filter.' });
+  if (search !== undefined && (typeof search !== 'string' || search.length > 120)) return res.status(400).json({success:false,message:'Search must be at most 120 characters.'});
   try {
-    const sql = `SELECT id, title, description, category, original_filename, mime_type, file_size, created_at
-      FROM library_resources ${category ? 'WHERE category = ?' : ''} ORDER BY created_at DESC`;
-    const [rows] = await db.execute(sql, category ? [category] : []);
+    const conditions=[],params=[];
+    if(status!=='all'){conditions.push('status=?');params.push(status);}
+    if(category){conditions.push('category=?');params.push(category);}
+    if(search){conditions.push('(title LIKE ? OR description LIKE ? OR original_filename LIKE ?)');params.push(...Array(3).fill('%'+search+'%'));}
+    const where=conditions.length?'WHERE '+conditions.join(' AND '):'';
+    const [rows] = await db.execute(
+      `SELECT r.id,r.title,r.description,r.category,r.original_filename,r.mime_type,r.file_size,r.status,r.created_at,u.full_name AS uploader_name
+       FROM library_resources r JOIN users u ON u.id=r.created_by ${where.replaceAll('title LIKE','r.title LIKE').replaceAll('description LIKE','r.description LIKE').replaceAll('original_filename LIKE','r.original_filename LIKE').replaceAll('category=?','r.category=?').replaceAll('status=?','r.status=?')} ORDER BY r.created_at DESC LIMIT 500`,params
+    );
     return res.json({ success: true, resources: rows.map(row => ({ ...row, file_url: `/api/library/resources/${row.id}/download` })) });
   } catch (err) {
     console.error('Library listing error:', err);
@@ -89,12 +98,53 @@ exports.listResources = async (req, res) => {
   }
 };
 
+exports.updateResource = async (req,res) => {
+  const id=Number(req.params.id),b=req.body||{};
+  const title=typeof b.title==='string'?b.title.trim():'';
+  const description=typeof b.description==='string'?b.description.trim():'';
+  const category=b.category;
+  if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({success:false,message:'Invalid resource ID.'});
+  if(!title||title.length>180||description.length>1000||!CATEGORIES.has(category))return res.status(400).json({success:false,message:'Enter a title, valid collection and description (maximum 1,000 characters).'});
+  try{
+    const [result]=await db.execute('UPDATE library_resources SET title=?,description=?,category=?,updated_by=? WHERE id=?',[title,description,category,req.user.id,id]);
+    if(!result.affectedRows){const [exists]=await db.execute('SELECT id FROM library_resources WHERE id=? LIMIT 1',[id]);if(!exists.length)return res.status(404).json({success:false,message:'Resource not found.'});}
+    return res.json({success:true,message:'Resource details updated.'});
+  }catch(err){console.error('Library resource update failed:',err);return res.status(500).json({success:false,message:'Could not update resource details.'});}
+};
+
+exports.setResourceStatus = async (req,res) => {
+  const id=Number(req.params.id),status=req.body?.status;
+  if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({success:false,message:'Invalid resource ID.'});
+  if(!['active','archived'].includes(status))return res.status(400).json({success:false,message:'Status must be active or archived.'});
+  try{
+    const [result]=await db.execute('UPDATE library_resources SET status=?,updated_by=? WHERE id=?',[status,req.user.id,id]);
+    if(!result.affectedRows)return res.status(404).json({success:false,message:'Resource not found.'});
+    return res.json({success:true,message:status==='archived'?'Resource archived; the original file is preserved.':'Resource restored and published.'});
+  }catch(err){console.error('Library resource status change failed:',err);return res.status(500).json({success:false,message:'Could not change resource status.'});}
+};
+
+exports.replaceResource = (req,res) => upload(req,res,async uploadError=>{
+  if(uploadError)return res.status(uploadError.code==='LIMIT_FILE_SIZE'?413:400).json({success:false,message:uploadError.message});
+  if(!req.file)return res.status(400).json({success:false,message:'Choose a replacement file.'});
+  const id=Number(req.params.id);
+  if(!Number.isSafeInteger(id)||id<1){fs.unlink(req.file.path,()=>{});return res.status(400).json({success:false,message:'Invalid resource ID.'});}
+  try{
+    const [rows]=await db.execute('SELECT stored_filename FROM library_resources WHERE id=? LIMIT 1',[id]);
+    if(!rows.length){fs.unlink(req.file.path,()=>{});return res.status(404).json({success:false,message:'Resource not found.'});}
+    const oldPath=path.join(UPLOAD_DIR,path.basename(rows[0].stored_filename));
+    await db.execute('UPDATE library_resources SET original_filename=?,stored_filename=?,mime_type=?,file_size=?,updated_by=? WHERE id=?',
+      [path.basename(req.file.originalname),req.file.filename,req.file.mimetype,req.file.size,req.user.id,id]);
+    if(fs.existsSync(oldPath))fs.unlink(oldPath,()=>{});
+    return res.json({success:true,message:'Resource file replaced.'});
+  }catch(err){fs.unlink(req.file.path,()=>{});console.error('Library resource replacement failed:',err);return res.status(500).json({success:false,message:'Could not replace the resource file.'});}
+});
+
 exports.downloadResource = async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ success: false, message: 'Invalid resource ID.' });
   try {
-    const [rows] = await db.execute('SELECT original_filename, stored_filename, mime_type FROM library_resources WHERE id = ? LIMIT 1', [id]);
-    if (!rows.length) return res.status(404).json({ success: false, message: 'Resource not found.' });
+    const [rows] = await db.execute('SELECT original_filename, stored_filename, mime_type, status FROM library_resources WHERE id = ? LIMIT 1', [id]);
+    if (!rows.length || (rows[0].status === 'archived' && req.user?.role !== 'admin')) return res.status(404).json({ success: false, message: 'Resource not found.' });
     const file = rows[0];
     const diskPath = path.join(UPLOAD_DIR, path.basename(file.stored_filename));
     if (!fs.existsSync(diskPath)) return res.status(404).json({ success: false, message: 'The resource file is not available on this server.' });

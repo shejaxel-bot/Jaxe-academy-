@@ -53,10 +53,16 @@ exports.getAllStudents = async (req, res) => {
 
     // Use query() here so mysql2 formats LIMIT/OFFSET values client-side;
     // some MySQL-compatible servers reject them in server-side prepared statements.
+    // Subject teachers need a class roster for teaching, not students' private contact or personal details.
+    // Keep the full student register fields available to administrators only.
+    const studentColumns = req.user.role === 'teacher'
+      ? `s.id, s.reg_number, u.full_name, c.name AS class_name, c.section`
+      : `s.id, s.reg_number, u.full_name, u.email, u.phone,
+         c.name AS class_name, c.section,
+         s.gender, s.date_of_birth, s.status, s.admission_date`;
+
     const [students] = await db.query(
-      `SELECT s.id, s.reg_number, u.full_name, u.email, u.phone,
-              c.name AS class_name, c.section,
-              s.gender, s.date_of_birth, s.status, s.admission_date
+      `SELECT ${studentColumns}
        FROM students s
        JOIN users u   ON s.user_id  = u.id
        LEFT JOIN classes c ON s.class_id = c.id

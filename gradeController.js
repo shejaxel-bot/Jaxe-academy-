@@ -18,7 +18,7 @@ exports.recordGrade = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Scores must be valid numbers between 0 and 100.' });
     }
     if (!['term1', 'term2', 'term3'].includes(term) ||
-        !/^\\d{4}-\\d{4}$/.test(academic_year)) {
+        !/^\d{4}-\d{4}$/.test(academic_year)) {
       return res.status(400).json({ success: false, message: 'A valid term and academic_year (YYYY-YYYY) are required.' });
     }
 
@@ -53,7 +53,7 @@ exports.recordBulkGrades = async (req, res) => {
     }
 
     if (!subject_id || !class_id || !['term1', 'term2', 'term3'].includes(term) ||
-        typeof academic_year !== 'string' || !/^\\d{4}-\\d{4}$/.test(academic_year)) {
+        typeof academic_year !== 'string' || !/^\d{4}-\d{4}$/.test(academic_year)) {
       return res.status(400).json({ success: false, message: 'Valid subject_id, class_id, term and academic_year are required.' });
     }
 
@@ -233,27 +233,39 @@ exports.getReportCard = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Student not found.' });
     }
 
+    // Subject teachers may see only grades for subjects assigned to them.
+    const teacherSubjectIds = Array.isArray(req.teacherSubjectIds) ? req.teacherSubjectIds : null;
+    if (teacherSubjectIds && teacherSubjectIds.length === 0) {
+      return res.status(404).json({ success: false, message: 'Report card not found.' });
+    }
+    const subjectFilter = teacherSubjectIds
+      ? ` AND g.subject_id IN (${teacherSubjectIds.map(() => '?').join(',')})`
+      : '';
+    const subjectParams = teacherSubjectIds || [];
+
     // Grades
     const [grades] = await db.execute(
       `SELECT sub.name AS subject, sub.code,
               g.cat_score, g.exam_score, g.total_score, g.grade_letter, g.remarks
        FROM grades g
        JOIN subjects sub ON g.subject_id = sub.id
-       WHERE g.student_id = ? AND g.term = ? AND g.academic_year = ?
+       WHERE g.student_id = ? AND g.term = ? AND g.academic_year = ?${subjectFilter}
        ORDER BY sub.name`,
-      [req.params.studentId, term, academic_year]
+      [req.params.studentId, term, academic_year, ...subjectParams]
     );
 
-    // Class ranking
+    // Class ranking uses the same subject scope as the displayed grades.
     const [ranking] = await db.execute(
       `SELECT student_id,
               RANK() OVER (ORDER BY AVG(total_score) DESC) AS class_rank,
               AVG(total_score) AS avg_score
        FROM grades
        WHERE class_id = (SELECT class_id FROM students WHERE id = ?)
-         AND term = ? AND academic_year = ?
+         AND term = ? AND academic_year = ?${teacherSubjectIds
+           ? ` AND subject_id IN (${teacherSubjectIds.map(() => '?').join(',')})`
+           : ''}
        GROUP BY student_id`,
-      [req.params.studentId, term, academic_year]
+      [req.params.studentId, term, academic_year, ...subjectParams]
     );
 
     const myRank = ranking.find(r => r.student_id == req.params.studentId);
