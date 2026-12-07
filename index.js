@@ -7,6 +7,7 @@ const { protect, authorize } = require('./auth');
 const authCtrl = require('./authController');
 const libraryCtrl = require('./libraryController');
 const libraryManagementCtrl = require('./libraryManagementController');
+const eventsCtrl = require('./eventsController');
 const parentCtrl = require('./parentController');
 const userCtrl = require('./userController');
 const studentCtrl = require('./studentController');
@@ -69,6 +70,14 @@ router.get('/library-management/borrowers/:type/:schoolId', ...libraryStaff, lib
 router.get('/library-management/loans', ...libraryStaff, libraryManagementCtrl.listLoans);
 router.post('/library-management/loans', ...libraryStaff, libraryManagementCtrl.issueBook);
 router.post('/library-management/loans/:id/return', ...libraryStaff, libraryManagementCtrl.returnBook);
+
+// PUBLIC EVENTS AND ACADEMIC CALENDAR; write operations are administrator-only.
+router.get('/events', eventsCtrl.listPublic);
+router.get('/events/admin', protect, authorize('admin'), eventsCtrl.listAdmin);
+router.post('/events', protect, authorize('admin'), eventsCtrl.create);
+router.put('/events/:id', protect, authorize('admin'), eventsCtrl.update);
+router.patch('/events/:id/publish', protect, authorize('admin'), eventsCtrl.setPublished);
+router.delete('/events/:id', protect, authorize('admin'), eventsCtrl.remove);
 
 // ══════════════════════════════════════════════════
 //  CLASS ROUTES  /api/classes
