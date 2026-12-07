@@ -62,3 +62,11 @@ WHERE NOT EXISTS (SELECT 1 FROM events WHERE title='Term 3 Final Examinations' A
 INSERT INTO events (title,event_date,category,audience,is_published)
 SELECT 'School Year Closes','2026-10-24','Term End','All Students',1
 WHERE NOT EXISTS (SELECT 1 FROM events WHERE title='School Year Closes' AND event_date='2026-10-24');
+
+-- Preserve the detailed public Events cards (time, location and description).
+UPDATE events SET description='Annual student science exhibition showcasing innovative projects across all secondary classes. Parents and community members are welcome to attend.',start_time='09:00:00',end_time='16:00:00',location='Kibagabaga Campus',category='Academic' WHERE title='Science Fair Exhibition' AND event_date='2026-05-08';
+UPDATE events SET description='Term 3 parent-teacher conferences. Please confirm your attendance slot with the class teacher.',start_time='08:00:00',end_time='12:00:00',location='Both Campuses',category='Academic' WHERE title='Parent-Teacher Meeting' AND event_date='2026-05-14';
+UPDATE events SET description='A vibrant celebration of Rwandan culture featuring traditional music, dance, art, and food. Students perform prepared cultural presentations.',location='Gahanga Campus',category='Arts & Culture' WHERE title='Culture Day' AND event_date='2026-05-17';
+UPDATE events SET description='Annual inter-class athletics competition. Events include track, field, football, basketball, and volleyball. Trophies awarded to top classes.',start_time='08:00:00',end_time='17:00:00',location='Kibagabaga Grounds',category='Sports' WHERE title='Sports Day' AND event_date='2026-05-25';
+UPDATE events SET end_date='2026-06-14',description='Term 3 final examinations for all classes. Timetable available from class teachers and the admin office.',start_time='07:30:00',end_time='12:00:00',location='All Campuses',category='Academic' WHERE title='End of Term Exams' AND event_date='2026-06-01';
+UPDATE events SET description='Graduation for Cambridge A-Level leavers and Secondary Stage 13 students. Dress code: formal.',start_time='09:00:00',end_time='13:00:00',location='Kibagabaga Campus Hall',category='Academic' WHERE title='Graduation Ceremony' AND event_date='2026-06-20';
