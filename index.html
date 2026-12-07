@@ -676,6 +676,7 @@
     <button class="role-tab" onclick="setRole('parent')">Parent</button>
     <button class="role-tab" onclick="setRole('teacher')">Teacher</button>
     <button class="role-tab" onclick="setRole('admin')">Admin</button>
+    <button class="role-tab" onclick="setRole('librarian')">Librarian</button>
 </div>
             <form id="loginForm">
                 <div class="form-group">
@@ -788,7 +789,8 @@ async function handleLogin(e) {
             student: 'student-dashboard.html',
             parent: 'parent-dashboard.html',
             teacher: 'teacher-dashboard.html',
-            admin: 'admin-dashboard.html'
+            admin: 'admin-dashboard.html',
+            librarian: 'library-management.html'
         };
         window.location.href = dashboards[data.user.role];
     } catch (err) {
@@ -831,7 +833,7 @@ document.getElementById('loginModal')?.addEventListener('click', (e) => {
 
 // Allow portal links from other pages to open the matching role on this page.
 const requestedPortal = new URLSearchParams(window.location.search).get('portal');
-if (['student', 'parent', 'teacher', 'admin'].includes(requestedPortal)) {
+if (['student', 'parent', 'teacher', 'admin', 'librarian'].includes(requestedPortal)) {
     openModal(requestedPortal);
 }
 </script>
