@@ -88,6 +88,7 @@ footer{background:#060e1c;color:rgba(255,255,255,.5);padding:48px 40px 28px;}
 @media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr;}nav{padding:0 20px;}section{padding:60px 24px;}.page-hero{padding:60px 24px 40px;}}
 @media(max-width:600px){.nav-links{display:none;}.footer-grid{grid-template-columns:1fr;}}
 </style>
+<script src="../api-config.js"></script>
 </head>
 <body>
 <div class="topbar">
@@ -142,7 +143,7 @@ footer{background:#060e1c;color:rgba(255,255,255,.5);padding:48px 40px 28px;}
       <button style="padding:8px 18px;border-radius:20px;border:1px solid var(--navy);background:var(--navy);color:white;font-size:.8rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;">All</button><button style="padding:8px 18px;border-radius:20px;border:1px solid #e8e0d4;background:white;color:var(--slate);font-size:.8rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;">Upcoming</button><button style="padding:8px 18px;border-radius:20px;border:1px solid #e8e0d4;background:white;color:var(--slate);font-size:.8rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;">Academic</button><button style="padding:8px 18px;border-radius:20px;border:1px solid #e8e0d4;background:white;color:var(--slate);font-size:.8rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;">Sports</button><button style="padding:8px 18px;border-radius:20px;border:1px solid #e8e0d4;background:white;color:var(--slate);font-size:.8rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;">Arts & Culture</button><button style="padding:8px 18px;border-radius:20px;border:1px solid #e8e0d4;background:white;color:var(--slate);font-size:.8rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;">Community</button>
     </div>
     <div style="display:grid;grid-template-columns:2fr 1fr;gap:32px;">
-      <div>
+      <div id="publicEventsList">
         
           <div style="background:white;border-radius:10px;border:1px solid #e8e0d4;overflow:hidden;margin-bottom:20px;display:flex;transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 8px 32px rgba(10,22,40,.1)'" onmouseout="this.style.boxShadow='none'">
             <div style="background:var(--navy);min-width:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px;">
@@ -269,5 +270,22 @@ footer{background:#060e1c;color:rgba(255,255,255,.5);padding:48px 40px 28px;}
   <div class="footer-bottom"><span>© 2026 Jaxe Academy. All rights reserved.</span><span>Designed by <a href="#" style="color:var(--gold);text-decoration:none;">Your Tech Team</a></span></div>
 </footer>
 
+
+<script>
+(async()=>{try{
+ const base=(window.JAXE_API_URL||'').replace(/\/$/,'');
+ const response=await fetch(base+'/api/events');
+ if(!response.ok)return;
+ const result=await response.json();
+ if(!result.success||!Array.isArray(result.data)||!result.data.length)return;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const dateLabel=v=>{const d=new Date(String(v).slice(0,10)+'T00:00:00Z');return {day:d.toLocaleDateString('en-US',{day:'numeric',timeZone:'UTC'}),month:d.toLocaleDateString('en-US',{month:'short',timeZone:'UTC'}).toUpperCase()}};
+ const timeLabel=x=>x.start_time?(String(x.start_time).slice(0,5)+(x.end_time?' – '+String(x.end_time).slice(0,5):'')):'All Day';
+ const list=document.getElementById('publicEventsList');
+ list.innerHTML=result.data.map(x=>{const d=dateLabel(x.event_date),end=x.end_date&&String(x.end_date).slice(0,10)!==String(x.event_date).slice(0,10)?dateLabel(x.end_date):null;
+ return '<article style="background:white;border-radius:10px;border:1px solid #e8e0d4;overflow:hidden;margin-bottom:20px;display:flex;transition:box-shadow .2s"><div style="background:var(--navy);min-width:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px"><div style="font-family:Cormorant Garamond,serif;font-size:2rem;font-weight:700;color:var(--gold-light);line-height:1">'+esc(d.day)+(end?'–'+esc(end.day):'')+'</div><div style="font-size:.65rem;color:rgba(255,255,255,.6);font-family:DM Mono,monospace;letter-spacing:.08em">'+esc(d.month)+(end?' – '+esc(end.month):'')+'</div></div><div style="padding:20px 24px;flex:1"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><span style="font-size:.68rem;background:rgba(201,151,58,.1);color:#8a6020;padding:3px 8px;border-radius:20px;font-family:DM Mono,monospace">'+esc(x.category||'Event')+'</span><span style="font-size:.72rem;color:var(--muted)">🕐 '+esc(timeLabel(x))+'</span><span style="font-size:.72rem;color:var(--muted)">📍 '+esc(x.location||'School')+'</span></div><h3 style="font-family:Cormorant Garamond,serif;font-size:1.2rem;margin-bottom:8px">'+esc(x.title)+'</h3><p style="font-size:.82rem;color:var(--slate);line-height:1.65">'+esc(x.description||'')+'</p></div></article>';
+ }).join('');
+}catch(err){console.warn('Events could not be refreshed from the school calendar.',err)}})();
+</script>
 </body>
 </html>
