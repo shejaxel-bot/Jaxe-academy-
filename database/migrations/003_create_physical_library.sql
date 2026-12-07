@@ -55,6 +55,6 @@ CREATE TABLE IF NOT EXISTS library_loans (
     ON UPDATE CASCADE ON DELETE RESTRICT,
   CONSTRAINT fk_library_loans_issued_by FOREIGN KEY (issued_by) REFERENCES users(id)
     ON UPDATE CASCADE ON DELETE RESTRICT,
-  CONSTRAINT fk_library_loans_returned_to FOREIGN KEY (id) REFERENCES users(id)
+  CONSTRAINT fk_library_loans_returned_to FOREIGN KEY (returned_to) REFERENCES users(id)
     ON UPDATE CASCADE ON DELETE SET NULL
 );
