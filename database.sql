@@ -195,6 +195,29 @@ INSERT INTO fee_types (name, amount, section, term, academic_year, due_date) VAL
 ('Tuition Fee - Term 2', 200000, 'secondary', 'term2', '2025-2026', '2026-01-15');
 
 
+
+-- ── DIGITAL LIBRARY (uploaded learning files) ───────────────────
+CREATE TABLE library_resources (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  title VARCHAR(180) NOT NULL,
+  description VARCHAR(1000) NULL,
+  category VARCHAR(40) NOT NULL,
+  original_filename VARCHAR(255) NOT NULL,
+  stored_filename VARCHAR(100) NOT NULL,
+  mime_type VARCHAR(120) NOT NULL,
+  file_size BIGINT UNSIGNED NOT NULL,
+  status ENUM('active','archived') NOT NULL DEFAULT 'active',
+  created_by INT NOT NULL,
+  updated_by INT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_library_category_created (category, created_at),
+  KEY idx_library_created_by (created_by),
+  KEY idx_library_status_created (status, created_at),
+  CONSTRAINT fk_library_resources_user FOREIGN KEY (created_by) REFERENCES users(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_library_resources_updated_by FOREIGN KEY (updated_by) REFERENCES users(id) ON UPDATE CASCADE ON DELETE SET NULL
+);
+
 -- ── PHYSICAL LIBRARY (separate from digital library_resources) ──
 CREATE TABLE library_books (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
