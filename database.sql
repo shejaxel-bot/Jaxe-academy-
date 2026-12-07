@@ -3,8 +3,8 @@
 --  Run this file in MySQL Workbench or via: mysql -u root -p < database.sql
 -- ================================================================
 
-CREATE DATABASE IF NOT EXISTS school_db;
-USE school_db;
+CREATE DATABASE IF NOT EXISTS jaxe_academy;
+USE jaxe_academy;
 
 -- ── USERS (shared auth table for all roles) ──────────────────────
 CREATE TABLE users (
