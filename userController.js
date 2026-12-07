@@ -5,7 +5,7 @@ const db = require('./db');
 exports.getUsers = async (req, res) => {
   try {
     const { search, role, status } = req.query || {};
-    const roles = ['student', 'parent', 'teacher', 'admin'];
+    const roles = ['student', 'parent', 'teacher', 'admin', 'librarian'];
     const conditions = [];
     const params = [];
 
