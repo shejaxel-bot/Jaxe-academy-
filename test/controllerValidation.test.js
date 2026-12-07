@@ -94,3 +94,29 @@ test('attendance rejects impossible calendar dates', async () => {
   assert.equal(res.statusCode, 400);
   assert.equal(calls, 0);
 });
+
+
+test('subject teacher report card queries include only assigned subjects', async () => {
+  const calls = [];
+  const controller = load('gradeController.js', {
+    execute: async (sql, params) => {
+      calls.push({ sql, params });
+      if (calls.length === 1) return [[{ reg_number: 'STU-51', full_name: 'Test Student', class_name: 'Primary 3', section: 'primary', gender: 'female' }], []];
+      if (calls.length === 2) return [[{ subject: 'Mathematics', code: 'MATH', total_score: 85, grade_letter: 'A' }], []];
+      return [[{ student_id: 51, class_rank: 1, avg_score: 85 }], []];
+    },
+  });
+  const res = response();
+
+  await controller.getReportCard({
+    params: { studentId: '51' },
+    query: { term: 'term1', academic_year: '2026-2027' },
+    teacherSubjectIds: [12, 14],
+  }, res);
+
+  assert.equal(res.statusCode, 200);
+  assert.match(calls[1].sql, /g\\.subject_id IN \\(\\?,\\?\\)/);
+  assert.deepEqual(calls[1].params, ['51', 'term1', '2026-2027', 12, 14]);
+  assert.match(calls[2].sql, /subject_id IN \\(\\?,\\?\\)/);
+  assert.deepEqual(calls[2].params, ['51', 'term1', '2026-2027', 12, 14]);
+});
