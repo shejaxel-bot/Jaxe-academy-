@@ -120,3 +120,20 @@ test('subject teacher report card queries include only assigned subjects', async
   assert.match(calls[2].sql, /subject_id IN \(\?,\?\)/);
   assert.deepEqual(calls[2].params, ['51', 'term1', '2026-2027', 12, 14]);
 });
+
+
+test('class attendance rejects an invalid date query before database access', async () => {
+  let calls = 0;
+  const controller = load('attendanceController.js', {
+    execute: async () => { calls++; return [[], []]; },
+  });
+  const res = response();
+
+  await controller.getClassAttendance({
+    params: { classId: '3' },
+    query: { date: 'not-a-date' },
+  }, res);
+
+  assert.equal(res.statusCode, 400);
+  assert.equal(calls, 0);
+});
