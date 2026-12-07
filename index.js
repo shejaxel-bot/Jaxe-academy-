@@ -58,6 +58,9 @@ router.post('/auth/complete-setup', setupLimiter, admissionsCtrl.completeAccount
 router.get('/library/resources', protect, authorize('student', 'admin'), libraryCtrl.requireLibraryAccess, libraryCtrl.listResources);
 router.get('/library/resources/:id/download', protect, authorize('student', 'admin'), libraryCtrl.requireLibraryAccess, libraryCtrl.downloadResource);
 router.post('/library/resources', protect, authorize('admin'), libraryCtrl.uploadResource);
+router.put('/library/resources/:id', protect, authorize('admin'), libraryCtrl.updateResource);
+router.patch('/library/resources/:id/status', protect, authorize('admin'), libraryCtrl.setResourceStatus);
+router.post('/library/resources/:id/replace', protect, authorize('admin'), libraryCtrl.replaceResource);
 
 // PHYSICAL LIBRARY: administrators and librarians only.
 const libraryStaff = [protect, authorize('admin', 'librarian')];
