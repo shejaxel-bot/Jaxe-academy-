@@ -60,7 +60,7 @@ exports.create = async (req,res) => {
     const d=parsed.data;
     const [result]=await db.execute(
       'INSERT INTO events(title,description,event_date,end_date,start_time,end_time,location,category,audience,is_published,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-      [d.title,d.description||null,d.event_date,d.end_date,d.start_time,d.end_time,d.location||null,d.category,d.audience,req.body.is_published===false?0:1,req.user.id]
+      [d.title,d.description||null,d.event_date,d.end_date,d.start_time,d.end_time,d.location||null,d.category,d.audience,(req.body.is_published===false||req.body.is_published===0||req.body.is_published==='0')?0:1,req.user.id]
     );
     return res.status(201).json({success:true,message:'Calendar item created.',id:result.insertId});
   } catch(err) {
