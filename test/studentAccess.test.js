@@ -111,3 +111,23 @@ test('invalid student IDs are rejected before database access', async () => {
   assert.equal(res.statusCode, 400);
   assert.equal(queryCount, 0);
 });
+
+
+test('subject teacher cannot access student personal records without homeroom assignment', async () => {
+  let captured;
+  const access = loadAccess(async (sql, params) => {
+    captured = { sql, params };
+    return [[]];
+  });
+  const req = { params: { id: '51' }, user: { id: 8, role: 'teacher' } };
+  const res = makeResponse();
+  let nextCalled = false;
+
+  await access.requireStudentAccess('id')(req, res, () => { nextCalled = true; });
+
+  assert.equal(nextCalled, false);
+  assert.equal(res.statusCode, 404);
+  assert.match(captured.sql, /c\\.teacher_id = \\?/);
+  assert.doesNotMatch(captured.sql, /class_subjects/);
+  assert.deepEqual(captured.params, [51, 8]);
+});
