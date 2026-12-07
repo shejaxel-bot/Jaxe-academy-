@@ -34,21 +34,14 @@ const requireStudentAccess = (parameterName = 'id') => async (req, res, next) =>
       sql = 'SELECT id FROM students WHERE id = ? AND parent_id = ? LIMIT 1';
       params = [studentId, userId];
     } else if (role === 'teacher') {
+      // Personal student records are restricted to the homeroom teacher.
+      // Subject teachers use requireGradeStudentAccess for scoped grade access.
       sql = `SELECT s.id
              FROM students s
-             WHERE s.id = ?
-               AND (
-                 EXISTS (
-                   SELECT 1 FROM classes c
-                   WHERE c.id = s.class_id AND c.teacher_id = ?
-                 )
-                 OR EXISTS (
-                   SELECT 1 FROM class_subjects cs
-                   WHERE cs.class_id = s.class_id AND cs.teacher_id = ?
-                 )
-               )
+             JOIN classes c ON c.id = s.class_id
+             WHERE s.id = ? AND c.teacher_id = ?
              LIMIT 1`;
-      params = [studentId, userId, userId];
+      params = [studentId, userId];
     } else {
       return res.status(403).json({ success: false, message: 'Access denied.' });
     }
