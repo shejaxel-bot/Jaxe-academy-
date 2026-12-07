@@ -17,7 +17,7 @@ const portalPages = [
   'pages/cambridge.html',
   'pages/values.html',
 ];
-const roles = ['student', 'parent', 'teacher', 'admin', 'librarian'];
+const roles = ['student', 'parent', 'teacher', 'admin'];
 
 for (const relativePath of portalPages) {
   test(`${relativePath} uses the shared portal login`, () => {
@@ -48,4 +48,12 @@ test('homepage accepts all portal roles and has a dashboard destination for each
       `the ${role} dashboard file must exist`
     );
   }
+});
+
+test('librarian has a dedicated login destination and protected management page', () => {
+  const homepage = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(homepage, /setRole\('librarian'\)/);
+  assert.match(homepage, /librarian:\s*['"]library-management\.html['"]/);
+  assert.match(homepage, /'librarian'\]\s*\.includes\(requestedPortal\)/);
+  assert.equal(fs.existsSync(path.join(root, 'library-management.html')), true);
 });
