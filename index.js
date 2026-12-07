@@ -105,9 +105,9 @@ router.get('/students/:id',
 );
 
 // Admin & teacher: update student info
+// Student enrollment and status changes are administrative operations.
 router.put('/students/:id',
-  protect, authorize('admin', 'teacher'),
-  requireStudentAccess('id'),
+  protect, authorize('admin'),
   studentCtrl.updateStudent
 );
 
