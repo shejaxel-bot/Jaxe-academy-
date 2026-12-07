@@ -74,9 +74,11 @@ exports.update = async (req,res) => {
   if(parsed.error)return fail(res,400,parsed.error);
   try {
     const d=parsed.data;
+    const published = req.body?.is_published === undefined ? null : ([true,1,'1'].includes(req.body.is_published) ? 1 : ([false,0,'0'].includes(req.body.is_published) ? 0 : undefined));
+    if (published === undefined) return fail(res,400,'is_published must be true or false.');
     const [result]=await db.execute(
-      'UPDATE events SET title=?,description=?,event_date=?,end_date=?,start_time=?,end_time=?,location=?,category=?,audience=? WHERE id=?',
-      [d.title,d.description||null,d.event_date,d.end_date,d.start_time,d.end_time,d.location||null,d.category,d.audience,id]
+      'UPDATE events SET title=?,description=?,event_date=?,end_date=?,start_time=?,end_time=?,location=?,category=?,audience=?,is_published=COALESCE(?,is_published) WHERE id=?',
+      [d.title,d.description||null,d.event_date,d.end_date,d.start_time,d.end_time,d.location||null,d.category,d.audience,published,id]
     );
     if(!result.affectedRows){const [exists]=await db.execute('SELECT id FROM events WHERE id=? LIMIT 1',[id]);if(!exists.length)return fail(res,404,'Calendar item not found.');}
     return res.json({success:true,message:'Calendar item updated.'});
