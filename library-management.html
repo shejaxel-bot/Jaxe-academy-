@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Jaxe Academy physical library inventory and circulation management.">
+<title>Library Management | Jaxe Academy</title>
+<script src="api-config.js"></script>
+<link rel="stylesheet" href="pages/portal-assets/portal.css">
+<style>
+:root{--navy:#0b1830;--gold:#c99a43;--paper:#f4f6fa;--ink:#18243a;--muted:#718096;--line:#e4e9f0;--green:#18734b;--red:#a83c37}
+body{background:var(--paper);color:var(--ink);font-family:Inter,"DM Sans",Arial,sans-serif;margin:0}.top{background:var(--navy);color:white;padding:15px clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;color:white;text-decoration:none}.brand img{width:44px;height:44px;object-fit:cover;border-radius:50%}.brand strong{display:block}.brand small{display:block;color:#e4bc70;font-size:.65rem;letter-spacing:.12em;margin-top:3px}.top-actions{display:flex;align-items:center;gap:14px}.top-actions button,.top-actions a{background:transparent;border:1px solid #536078;color:white;border-radius:8px;padding:9px 12px;text-decoration:none;cursor:pointer;font:inherit}.wrap{max-width:1320px;margin:auto;padding:30px clamp(14px,3vw,36px) 64px}.welcome{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:22px}.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.16em;color:#a4772c;font-weight:700}.welcome h1{color:var(--navy);font-size:clamp(1.8rem,4vw,2.5rem);margin:7px 0}.welcome p{color:var(--muted);margin:0}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin:22px 0}.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 22px #13274608}.stat{padding:17px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:1.8rem;color:var(--navy);margin-top:8px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tab{border:1px solid var(--line);background:white;color:var(--navy);padding:10px 16px;border-radius:9px;font:600 .9rem inherit;cursor:pointer}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}.view{display:none}.view.active{display:block}.panel{padding:20px;margin:16px 0}.panel h2{font-size:1.1rem;color:var(--navy);margin:0 0 5px}.muted{color:var(--muted);font-size:.88rem;line-height:1.5}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.field{display:grid;gap:6px}.field label{font-size:.78rem;color:var(--muted);font-weight:600}.field input,.field select,.field textarea,.filters input,.filters select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);font:inherit}.field textarea{min-height:42px;resize:vertical}.span2{grid-column:span 2}.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:8px;background:var(--gold);color:white;font-weight:700;padding:10px 15px;cursor:pointer}.btn.secondary{background:#edf1f6;color:var(--navy)}.btn.danger{background:#fff0ef;color:var(--red)}.btn:disabled{opacity:.5;cursor:not-allowed}.filters{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.filters input{max-width:320px}.table-wrap{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:.86rem}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.badge{display:inline-block;border-radius:30px;padding:4px 9px;background:#eaf7f0;color:var(--green);font-size:.72rem;font-weight:700}.badge.warn{background:#fff4df;color:#94620c}.badge.bad{background:#fff0ef;color:var(--red)}.notice{padding:12px 14px;border-radius:8px;background:#f3f6fa;color:var(--muted);font-size:.88rem;margin-top:12px}.status{margin-top:12px;font-size:.88rem}.status.error{color:var(--red)}.status.success{color:var(--green)}.borrower{background:#f3f7fc;border:1px solid var(--line);padding:13px;border-radius:9px;margin-top:12px;display:none}.borrower.show{display:block}.hidden{display:none!important}.footer{text-align:center;padding:22px;color:var(--muted);font-size:.78rem}@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}.span2{grid-column:auto}.welcome{align-items:flex-start;flex-direction:column}.top{align-items:flex-start}.top-actions{flex-wrap:wrap;justify-content:flex-end}}
+</style>
+</head>
+<body data-role="library-staff">
+<header class="top">
+<a class="brand" href="index.html"><img src="Jaxe logo.png" alt="Jaxe Academy"><span><strong>Jaxe Academy</strong><small>UBUREZI BUZIRA INENGE</small></span></a>
+<div class="top-actions"><span id="accountLabel">Library Staff</span><a id="adminBack" class="hidden" href="admin-dashboard.html">Admin Portal</a><button id="logout" type="button">Sign out</button></div>
+</header>
+<main class="wrap">
+<div class="welcome"><div><span class="eyebrow">School operations · Library</span><h1>Library Management</h1><p>Manage the physical book collection, shelf stock and borrowing records.</p></div><button class="btn secondary" id="refresh" type="button">↻ Refresh data</button></div>
+<div id="pageMessage" class="status" role="status"></div>
+<section class="stats">
+<div class="stat"><small>Book titles</small><strong id="titleCount">—</strong></div>
+<div class="stat"><small>Total copies</small><strong id="totalCopies">—</strong></div>
+<div class="stat"><small>On the shelf</small><strong id="availableCopies">—</strong></div>
+<div class="stat"><small>Borrowed copies</small><strong id="borrowedCopies">—</strong></div>
+<div class="stat"><small>Overdue loans</small><strong id="overdueLoans">—</strong></div>
+</section>
+<nav class="tabs" aria-label="Library sections">
+<button class="tab active" data-tab="inventory" type="button">Book inventory</button>
+<button class="tab" data-tab="issue" type="button">Issue a book</button>
+<button class="tab" data-tab="loans" type="button">Borrowing records</button>
+</nav>
+<section class="view active" id="view-inventory">
+<div class="panel">
+<h2 id="bookFormTitle">Add a book to inventory</h2><p class="muted">Record the book details and how many physical copies are held by the school.</p>
+<form id="bookForm">
+<input type="hidden" name="id">
+<div class="form-grid">
+<div class="field"><label for="bookTitle">Book title *</label><input id="bookTitle" name="title" maxlength="180" required></div>
+<div class="field"><label for="bookAuthor">Author *</label><input id="bookAuthor" name="author" maxlength="150" required></div>
+<div class="field"><label for="bookIsbn">ISBN (optional)</label><input id="bookIsbn" name="isbn" maxlength="20"></div>
+<div class="field"><label for="bookPublisher">Publisher</label><input id="bookPublisher" name="publisher" maxlength="150"></div>
+<div class="field"><label for="bookCategory">Category</label><input id="bookCategory" name="category" maxlength="80" value="General"></div>
+<div class="field"><label for="bookShelf">Shelf location *</label><input id="bookShelf" name="shelf_location" maxlength="80" placeholder="e.g. A-02 / Shelf 3" required></div>
+<div class="field"><label for="bookCopies">Total physical copies *</label><input id="bookCopies" name="total_copies" type="number" min="1" max="100000" value="1" required></div>
+</div>
+<div class="actions"><button class="btn" id="saveBook" type="submit">Add book</button><button class="btn secondary hidden" id="cancelEdit" type="button">Cancel editing</button></div>
+<p id="bookFormMessage" class="status" role="status"></p>
+</form>
+</div>
+<div class="panel">
+<div class="filters"><div><h2>Book register</h2><p class="muted" id="bookMeta">Loading inventory…</p></div><input id="bookSearch" placeholder="Search title, author, ISBN or shelf"><select id="bookStatus"><option value="active">Active books</option><option value="archived">Archived books</option><option value="all">All books</option></select><button class="btn secondary" id="searchBooks" type="button">Search</button></div>
+<div class="table-wrap"><table><thead><tr><th>Book</th><th>ISBN</th><th>Category</th><th>Shelf</th><th>Total</th><th>Available</th><th>Borrowed</th><th>Status</th><th>Actions</th></tr></thead><tbody id="bookRows"><tr><td colspan="9">Loading…</td></tr></tbody></table></div>
+</div>
+</section>
+<section class="view" id="view-issue">
+<div class="panel"><h2>Issue a book</h2><p class="muted">Find the borrower using their official school ID. The loan is recorded against their existing student or teacher account.</p>
+<form id="issueForm">
+<div class="form-grid">
+<div class="field"><label for="issueBook">Book *</label><select id="issueBook" name="book_id" required><option value="">Select an available book</option></select></div>
+<div class="field"><label for="borrowerType">Borrower type *</label><select id="borrowerType" name="borrower_type" required><option value="student">Student</option><option value="teacher">Teacher</option></select></div>
+<div class="field"><label for="borrowerId">Student registration / Teacher user ID *</label><input id="borrowerId" name="borrower_school_id" maxlength="30" placeholder="Enter official school ID" required></div>
+<div class="field"><label for="dueDate">Return due date *</label><input id="dueDate" name="due_date" type="date" required></div>
+</div>
+<div class="actions"><button class="btn secondary" id="findBorrower" type="button">Find borrower</button><button class="btn" id="issueButton" type="submit" disabled>Issue book</button></div>
+<div class="borrower" id="borrowerCard"></div><p id="issueMessage" class="status" role="status"></p>
+</form>
+</div>
+<div class="notice">A book can only be issued when at least one copy is available. The system prevents duplicate active loans of the same title to the same borrower and updates shelf stock in the same database transaction.</div>
+</section>
+<section class="view" id="view-loans">
+<div class="panel"><div class="filters"><div><h2>Borrowing records</h2><p class="muted">Active loans, returns and overdue books.</p></div><input id="loanSearch" placeholder="Search borrower, ID, title or ISBN"><select id="loanStatus"><option value="all">All records</option><option value="borrowed">Currently borrowed</option><option value="overdue">Overdue</option><option value="returned">Returned</option><option value="lost">Lost</option></select><button class="btn secondary" id="searchLoans" type="button">Search</button></div>
+<div class="table-wrap"><table><thead><tr><th>Book</th><th>Borrower</th><th>School ID</th><th>Type</th><th>Issued</th><th>Due</th><th>Status</th><th>Recorded by</th><th>Action</th></tr></thead><tbody id="loanRows"><tr><td colspan="9">Loading…</td></tr></tbody></table></div>
+</div>
+</section>
+</main>
+<footer class="footer">Jaxe Academy · Library Management · Restricted staff access</footer>
+<script>
+(() => {
+ const API=(window.JAXE_API_URL||'').replace(/\/$/,'');
+ const token=localStorage.getItem('token');
+ let user=null,books=[],loans=[],borrower=null;
+ try{user=JSON.parse(localStorage.getItem('user')||'null')}catch{}
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const localDate=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ function message(id,text,type=''){const el=$(id);el.textContent=text;el.className='status '+type}
+ function logout(){localStorage.removeItem('token');localStorage.removeItem('user');location.replace('index.html?portal='+((user&&user.role==='admin')?'admin':'librarian'))}
+ if(!token||!user||!['admin','librarian'].includes(user.role)){logout();return}
+ $('accountLabel').textContent=(user.full_name||'Library staff')+' · '+user.role;
+ if(user.role==='admin')$('adminBack').classList.remove('hidden');
+ $('logout').onclick=logout;
+ async function api(path,options={}){
+   const headers=new Headers(options.headers||{});headers.set('Authorization','Bearer '+token);
+   if(options.body)headers.set('Content-Type','application/json');
+   const res=await fetch(API+path,{...options,headers});
+   const data=await res.json().catch(()=>({success:false,message:'The server returned an invalid response.'}));
+   if(res.status===401){logout();throw Error('Your session expired. Please sign in again.')}
+   if(!res.ok||!data.success)throw Error(data.message||'The request could not be completed.');
+   return data;
+ }
+ function showTab(name){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+name));if(name==='loans')loadLoans().catch(e=>message('pageMessage',e.message,'error'))}
+ document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>showTab(x.dataset.tab));
+ async function loadSummary(){const d=await api('/api/library-management/summary'),s=d.summary||{};['titleCount','totalCopies','availableCopies','borrowedCopies','overdueLoans'].forEach((id,i)=>$(id).textContent=Number([s.title_count,s.total_copies,s.available_copies,s.borrowed_copies,s.overdue_loans][i]||0).toLocaleString())}
+ async function loadBooks(){const p=new URLSearchParams(),q=$('bookSearch').value.trim(),status=$('bookStatus').value;if(q)p.set('search',q);if(status)p.set('status',status);const d=await api('/api/library-management/books?'+p);books=d.books||[];$('bookMeta').textContent=books.length+' book titles shown';$('bookRows').innerHTML=books.length?books.map(b=>'<tr><td><b>'+esc(b.title)+'</b><br><small>'+esc(b.author)+'</small></td><td>'+esc(b.isbn||'—')+'</td><td>'+esc(b.category)+'</td><td>'+esc(b.shelf_location)+'</td><td>'+esc(b.total_copies)+'</td><td><b>'+esc(b.available_copies)+'</b></td><td>'+esc(b.borrowed_copies)+'</td><td><span class="badge '+(b.status==='archived'?'warn':'')+'">'+esc(b.status)+'</span></td><td>'+(b.status==='active'?'<button class="btn secondary" data-edit-book="'+esc(b.id)+'" type="button">Edit</button> <button class="btn danger" data-archive-book="'+esc(b.id)+'" type="button">Archive</button>':'—')+'</td></tr>').join(''):'<tr><td colspan="9">No books found. Add the first book using the form above.</td></tr>';const available=books.filter(b=>b.status==='active'&&Number(b.available_copies)>0);$('issueBook').innerHTML='<option value="">Select an available book</option>'+available.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+' · '+esc(b.available_copies)+' available · '+esc(b.shelf_location)+'</option>').join('')}
+ function resetBookForm(){const f=$('bookForm');f.reset();f.elements.id.value='';f.elements.category.value='General';f.elements.total_copies.value='1';$('bookFormTitle').textContent='Add a book to inventory';$('saveBook').textContent='Add book';$('cancelEdit').classList.add('hidden')}
+ $('bookForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f)),id=d.id;delete d.id;d.total_copies=Number(d.total_copies);const btn=$('saveBook');btn.disabled=true;try{const out=await api('/api/library-management/books'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(d)});message('bookFormMessage',out.message,'success');resetBookForm();await Promise.all([loadBooks(),loadSummary()])}catch(err){message('bookFormMessage',err.message,'error')}finally{btn.disabled=false}};
+ $('cancelEdit').onclick=resetBookForm;
+ $('bookRows').onclick=async e=>{const edit=e.target.closest('[data-edit-book]'),archive=e.target.closest('[data-archive-book]');if(edit){const b=books.find(x=>String(x.id)===edit.dataset.editBook);if(!b)return;const f=$('bookForm');Object.keys(b).forEach(k=>{if(f.elements[k])f.elements[k].value=b[k]??''});f.elements.id.value=b.id;$('bookFormTitle').textContent='Update book details';$('saveBook').textContent='Save changes';$('cancelEdit').classList.remove('hidden');f.scrollIntoView({behavior:'smooth',block:'center'})}if(archive){const id=archive.dataset.archiveBook;if(!confirm('Archive this title? Its loan history will be preserved.'))return;archive.disabled=true;try{const out=await api('/api/library-management/books/'+id+'/archive',{method:'PATCH',body:JSON.stringify({})});message('pageMessage',out.message,'success');await Promise.all([loadBooks(),loadSummary()])}catch(err){message('pageMessage',err.message,'error')}finally{archive.disabled=false}}};
+ async function findBorrower(){borrower=null;$('borrowerCard').classList.remove('show');$('issueButton').disabled=true;const type=$('borrowerType').value,id=$('borrowerId').value.trim();if(!id){message('issueMessage','Enter the borrower school ID first.','error');return}try{const d=await api('/api/library-management/borrowers/'+encodeURIComponent(type)+'/'+encodeURIComponent(id));borrower=d.borrower;$('borrowerCard').innerHTML='<b>'+esc(borrower.full_name)+'</b><br>'+esc(borrower.school_id)+' · '+esc(borrower.borrower_type)+(borrower.class_name?' · '+esc(borrower.class_name):'')+(borrower.email?' · '+esc(borrower.email):'');$('borrowerCard').classList.add('show');$('issueButton').disabled=false;message('issueMessage','Borrower verified. You can now issue the selected book.','success')}catch(err){message('issueMessage',err.message,'error')}}
+ $('findBorrower').onclick=findBorrower;
+ $('borrowerType').onchange=()=>{borrower=null;$('issueButton').disabled=true;$('borrowerCard').classList.remove('show')};
+ $('borrowerId').oninput=()=>{borrower=null;$('issueButton').disabled=true;$('borrowerCard').classList.remove('show')};
+ $('issueForm').onsubmit=async e=>{e.preventDefault();if(!borrower){message('issueMessage','Verify the borrower before issuing a book.','error');return}const d=Object.fromEntries(new FormData(e.currentTarget));d.book_id=Number(d.book_id);const btn=$('issueButton');btn.disabled=true;try{const out=await api('/api/library-management/loans',{method:'POST',body:JSON.stringify(d)});message('issueMessage',out.message+' Due date: '+out.due_date,'success');e.currentTarget.reset();borrower=null;$('borrowerCard').classList.remove('show');$('dueDate').value=localDate(new Date(Date.now()+14*86400000));await Promise.all([loadBooks(),loadSummary()]);}catch(err){message('issueMessage',err.message,'error')}finally{btn.disabled=!borrower}};
+ async function loadLoans(){const p=new URLSearchParams(),q=$('loanSearch').value.trim(),status=$('loanStatus').value;if(q)p.set('search',q);if(status)p.set('status',status);const d=await api('/api/library-management/loans?'+p);loans=d.loans||[];$('loanRows').innerHTML=loans.length?loans.map(l=>'<tr><td><b>'+esc(l.book_title)+'</b><br><small>'+esc(l.isbn||'No ISBN')+'</small></td><td>'+esc(l.borrower_name)+'</td><td>'+esc(l.borrower_school_id)+'</td><td>'+esc(l.borrower_type)+'</td><td>'+esc(String(l.issue_date).slice(0,10))+'</td><td>'+esc(String(l.due_date).slice(0,10))+'</td><td><span class="badge '+(l.is_overdue?'bad':l.status==='returned'?'':'warn')+'">'+(l.is_overdue?'Overdue':esc(l.status))+'</span></td><td>'+esc(l.issued_by_name)+'</td><td>'+(l.status==='borrowed'?'<button class="btn" data-return-loan="'+esc(l.id)+'" type="button">Record return</button>':'—')+'</td></tr>').join(''):'<tr><td colspan="9">No borrowing records match this filter.</td></tr>'}
+ $('searchLoans').onclick=()=>loadLoans().catch(e=>message('pageMessage',e.message,'error'));
+ $('loanRows').onclick=async e=>{const b=e.target.closest('[data-return-loan]');if(!b)return;if(!confirm('Confirm that this book has been returned to the library?'))return;b.disabled=true;try{const out=await api('/api/library-management/loans/'+b.dataset.returnLoan+'/return',{method:'POST',body:JSON.stringify({})});message('pageMessage',out.message,'success');await Promise.all([loadLoans(),loadBooks(),loadSummary()])}catch(err){message('pageMessage',err.message,'error')}finally{b.disabled=false}};
+ $('searchBooks').onclick=()=>loadBooks().catch(e=>message('pageMessage',e.message,'error'));
+ $('refresh').onclick=async()=>{try{await Promise.all([loadSummary(),loadBooks()]);if($('view-loans').classList.contains('active'))await loadLoans();message('pageMessage','Library information refreshed.','success')}catch(e){message('pageMessage',e.message,'error')}};
+ $('dueDate').value=localDate(new Date(Date.now()+14*86400000));
+ Promise.all([loadSummary(),loadBooks()]).catch(e=>message('pageMessage',e.message,'error'));
+})();
+</script>
+</body>
+</html>
