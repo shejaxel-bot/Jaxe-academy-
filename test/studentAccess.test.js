@@ -147,6 +147,6 @@ test('homeroom teacher can access a student personal profile', async () => {
 
   assert.equal(nextCalled, true);
   assert.equal(req.studentId, 51);
-  assert.match(captured.sql, /c\\.teacher_id = \\?/);
+  assert.match(captured.sql, /c\.teacher_id = \?/);
   assert.deepEqual(captured.params, [51, 8]);
 });
