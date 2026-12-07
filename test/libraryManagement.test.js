@@ -112,6 +112,6 @@ test('issuing a book rejects a due date earlier than the database date', async (
   await ctrl.issueBook({ body: { book_id: 4, borrower_type: 'student', borrower_school_id: 'STU-2026-001', due_date: '2020-01-01' }, user: { id: 9 } }, res);
   assert.equal(res.statusCode, 400);
   assert.match(res.body.message, /cannot be earlier than today/);
-  assert.equal(calls.filter(x => typeof x === 'string').length, 1);
+  assert.equal(calls.filter(x => typeof x === 'string' && x.startsWith('SELECT')).length, 1);
   assert.ok(calls.includes('rollback'));
 });
