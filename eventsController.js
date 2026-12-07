@@ -21,18 +21,20 @@ function validate(body = {}) {
   const category = clean(body.category || 'Event', 80, true);
   const audience = clean(body.audience || 'All Students', 120, true);
   const eventDate = body.event_date;
+  const endDate = body.end_date || null;
   const startTime = body.start_time || null;
   const endTime = body.end_time || null;
   if (!title || description === null || location === null || !category || !audience) return { error:'Enter valid title, description, location, category and audience values.' };
   if (!validDate(eventDate)) return { error:'Enter a real event date in YYYY-MM-DD format.' };
+  if (endDate && (!validDate(endDate) || endDate < eventDate)) return { error:'The end date must be a valid date on or after the start date.' };
   if (!validTime(startTime) || !validTime(endTime)) return { error:'Enter valid 24-hour start and end times.' };
   if (startTime && endTime && endTime < startTime) return { error:'End time cannot be earlier than start time.' };
-  return { data:{ title, description, event_date:eventDate, start_time:startTime, end_time:endTime, location, category, audience } };
+  return { data:{ title, description, event_date:eventDate, end_date:endDate, start_time:startTime, end_time:endTime, location, category, audience } };
 }
 exports.listPublic = async (_req,res) => {
   try {
     const [rows] = await db.execute(
-      'SELECT id,title,description,event_date,start_time,end_time,location,category,audience FROM events WHERE is_published=1 ORDER BY event_date ASC, start_time ASC, id ASC'
+      'SELECT id,title,description,event_date,end_date,start_time,end_time,location,category,audience FROM events WHERE is_published=1 ORDER BY event_date ASC, start_time ASC, id ASC'
     );
     return res.json({success:true,data:rows});
   } catch (err) {
@@ -43,7 +45,7 @@ exports.listPublic = async (_req,res) => {
 exports.listAdmin = async (_req,res) => {
   try {
     const [rows] = await db.execute(
-      'SELECT id,title,description,event_date,start_time,end_time,location,category,audience,is_published FROM events ORDER BY event_date DESC, id DESC'
+      'SELECT id,title,description,event_date,end_date,start_time,end_time,location,category,audience,is_published FROM events ORDER BY event_date DESC, id DESC'
     );
     return res.json({success:true,data:rows});
   } catch (err) {
@@ -57,8 +59,8 @@ exports.create = async (req,res) => {
   try {
     const d=parsed.data;
     const [result]=await db.execute(
-      'INSERT INTO events(title,description,event_date,start_time,end_time,location,category,audience,is_published,created_by) VALUES(?,?,?,?,?,?,?,?,?,?)',
-      [d.title,d.description||null,d.event_date,d.start_time,d.end_time,d.location||null,d.category,d.audience,req.body.is_published===false?0:1,req.user.id]
+      'INSERT INTO events(title,description,event_date,end_date,start_time,end_time,location,category,audience,is_published,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+      [d.title,d.description||null,d.event_date,d.end_date,d.start_time,d.end_time,d.location||null,d.category,d.audience,req.body.is_published===false?0:1,req.user.id]
     );
     return res.status(201).json({success:true,message:'Calendar item created.',id:result.insertId});
   } catch(err) {
@@ -73,8 +75,8 @@ exports.update = async (req,res) => {
   try {
     const d=parsed.data;
     const [result]=await db.execute(
-      'UPDATE events SET title=?,description=?,event_date=?,start_time=?,end_time=?,location=?,category=?,audience=? WHERE id=?',
-      [d.title,d.description||null,d.event_date,d.start_time,d.end_time,d.location||null,d.category,d.audience,id]
+      'UPDATE events SET title=?,description=?,event_date=?,end_date=?,start_time=?,end_time=?,location=?,category=?,audience=? WHERE id=?',
+      [d.title,d.description||null,d.event_date,d.end_date,d.start_time,d.end_time,d.location||null,d.category,d.audience,id]
     );
     if(!result.affectedRows)return fail(res,404,'Calendar item not found.');
     return res.json({success:true,message:'Calendar item updated.'});
