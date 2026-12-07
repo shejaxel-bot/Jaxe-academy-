@@ -17,7 +17,7 @@ const portalPages = [
   'pages/cambridge.html',
   'pages/values.html',
 ];
-const roles = ['student', 'parent', 'teacher', 'admin'];
+const roles = ['student', 'parent', 'teacher', 'admin', 'librarian'];
 
 for (const relativePath of portalPages) {
   test(`${relativePath} uses the shared portal login`, () => {
@@ -43,7 +43,7 @@ test('homepage accepts all portal roles and has a dashboard destination for each
   for (const role of roles) {
     assert.match(homepage, new RegExp(`\\b${role}:\\s*['"]${role}-dashboard\\.html['"]`));
     assert.equal(
-      fs.existsSync(path.join(root, `${role}-dashboard.html`)),
+      fs.existsSync(path.join(root, role === 'librarian' ? 'library-management.html' : `${role}-dashboard.html`)),
       true,
       `the ${role} dashboard file must exist`
     );
