@@ -98,3 +98,20 @@ test('librarian login opens the protected library management page', () => {
   const page = fs.readFileSync(path.join(root, 'library-management.html'), 'utf8');
   assert.match(page, /!\['admin','librarian'\]\.includes\(user\.role\)/);
 });
+
+test('issuing a book rejects a due date earlier than the database date', async () => {
+  const calls = [];
+  const conn = {
+    beginTransaction: async () => calls.push('begin'),
+    rollback: async () => calls.push('rollback'),
+    release: () => calls.push('release'),
+    execute: async (sql) => { calls.push(sql); return [[{ is_past: 1 }], []]; },
+  };
+  const ctrl = loadController({ getConnection: async () => conn });
+  const res = response();
+  await ctrl.issueBook({ body: { book_id: 4, borrower_type: 'student', borrower_school_id: 'STU-2026-001', due_date: '2020-01-01' }, user: { id: 9 } }, res);
+  assert.equal(res.statusCode, 400);
+  assert.match(res.body.message, /cannot be earlier than today/);
+  assert.equal(calls.filter(x => typeof x === 'string').length, 1);
+  assert.ok(calls.includes('rollback'));
+});
