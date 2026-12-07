@@ -107,7 +107,7 @@ exports.updateResource = async (req,res) => {
   if(!title||title.length>180||description.length>1000||!CATEGORIES.has(category))return res.status(400).json({success:false,message:'Enter a title, valid collection and description (maximum 1,000 characters).'});
   try{
     const [result]=await db.execute('UPDATE library_resources SET title=?,description=?,category=?,updated_by=? WHERE id=?',[title,description,category,req.user.id,id]);
-    if(!result.affectedRows)return res.status(404).json({success:false,message:'Resource not found.'});
+    if(!result.affectedRows){const [exists]=await db.execute('SELECT id FROM library_resources WHERE id=? LIMIT 1',[id]);if(!exists.length)return res.status(404).json({success:false,message:'Resource not found.'});}
     return res.json({success:true,message:'Resource details updated.'});
   }catch(err){console.error('Library resource update failed:',err);return res.status(500).json({success:false,message:'Could not update resource details.'});}
 };
