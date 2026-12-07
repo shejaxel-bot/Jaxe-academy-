@@ -115,8 +115,8 @@ test('subject teacher report card queries include only assigned subjects', async
   }, res);
 
   assert.equal(res.statusCode, 200);
-  assert.match(calls[1].sql, /g\\.subject_id IN \\(\\?,\\?\\)/);
+  assert.match(calls[1].sql, /g\.subject_id IN \(\?,\?\)/);
   assert.deepEqual(calls[1].params, ['51', 'term1', '2026-2027', 12, 14]);
-  assert.match(calls[2].sql, /subject_id IN \\(\\?,\\?\\)/);
+  assert.match(calls[2].sql, /subject_id IN \(\?,\?\)/);
   assert.deepEqual(calls[2].params, ['51', 'term1', '2026-2027', 12, 14]);
 });
